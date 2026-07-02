@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Playlist {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  icon        String      @default("folder")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  mediaItems  MediaItem[]
+}
+
+model MediaItem {
+  id          String   @id @default(cuid())
+  title       String
+  url         String
+  type        String   @default("video") // "video" or "audio"
+  thumbnailUrl String?
+  duration    String?
+  channelName String?
+  playlistId  String?
+  playlist    Playlist? @relation(fields: [playlistId], references: [id], onDelete: SetNull)
+  isFavorite  Boolean  @default(false)
+  watchCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
